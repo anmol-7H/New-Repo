@@ -50,6 +50,25 @@ The application is organized around its core responsibilities:
 - **Widgets:** Provide reusable UI components.
 - **Services:** Handle application logic and data operations.
 
+  
+## 📥 Download & Installation
+
+### Option 1: Download the Android App
+
+1. Visit the https://github.com/Ravi2006kant/Moneyflow/releases
+2. Download the APK file.
+3. Open the downloaded APK on your Android device.
+4. Allow installation from unknown sources if Android asks.
+5. Install the application and start managing your tasks!
+
+### Option 2: Run the Project Locally
+
+**Prerequisites:**
+- Flutter SDK
+- Dart SDK
+- Android Studio or VS Code
+- Git
+
 ## 🚀 Getting Started
 
 Follow these instructions to run MoneyFlow locally.
@@ -113,6 +132,12 @@ This project was created to gain practical experience with:
 - Data export functionality.
 - Enhanced UI and user experience.
 
+## 📄 License
+
+This project is available for learning and personal use. See the repository's license for the applicable terms.
+
+---
+
 ## 👨‍💻 Developer - Ravikant Vishwakarma
 
 Developed as a personal learning project to explore Flutter development and practical application architecture.
@@ -120,3 +145,5 @@ Developed as a personal learning project to explore Flutter development and prac
 ---
 
 **MoneyFlow — Take control of your money.**
+
+**If you find this project useful, consider giving the repository a ⭐ on GitHub!**
