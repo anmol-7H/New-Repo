@@ -3,7 +3,9 @@ import 'package:moneyflow/pages/dashboard/floatingAddButton.dart';
 import 'package:moneyflow/pages/local_storage.dart';
 import 'package:moneyflow/provider/transactionProvider.dart';
 import 'package:provider/provider.dart';
+import 'package:moneyflow/route/routeObserver.dart';
 
+import '../../database/dbHelper.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -11,7 +13,29 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen>
+    with RouteAware {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+  }
+  Future<void> deleteTransaction(int id) async {
+    await Dbhelper.getInstance().deleteNote(id: id);
+
+    await context.read<TransactionProvider>().loadTransactions();
+  }
+  @override
+  void didPopNext() {
+    context.read<TransactionProvider>().loadTransactions();
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
   String? username;
   static const String currencySymbol = '₹';
 
@@ -55,6 +79,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return isTargetType ? total + getAmount(transaction) : total;
     });
   }
+
 
   String formatAmount(double amount) {
     return amount.toStringAsFixed(2);
@@ -288,6 +313,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       vertical: 4,
                     ),
                     child: ListTile(
+                        onLongPress: () {
+                          showDialog(
+                            context: context,
+                            builder: (dialogContext) {
+                              return AlertDialog(
+                                title: const Text('Delete Transaction?'),
+                                content: const Text(
+                                  'Do you want to delete this transaction?',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(dialogContext);
+                                    },
+                                    child: const Text('Cancel'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () async {
+                                      Navigator.pop(dialogContext);
+
+                                      await deleteTransaction(
+                                        transaction['id'] as int,
+                                      );
+                                    },
+                                    child: const Text(
+                                      'Delete',
+                                      style: TextStyle(color: Colors.red),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        },
                       leading: CircleAvatar(
                         backgroundColor: isIncome
                             ? Colors.green.withValues(alpha: 0.12)

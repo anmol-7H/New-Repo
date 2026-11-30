@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class LanguageScreen extends StatelessWidget {
@@ -6,6 +5,9 @@ class LanguageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(),);
+    return Scaffold(
+      appBar: AppBar(title: Text("Select Language")),
+      body: Center(child: Text("Coming Soon.",style: TextStyle(fontSize: 25),)),
+    );
   }
 }

@@ -1,9 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:moneyflow/pages/local_storage.dart';
+import 'package:moneyflow/pages/settings/currency_screen.dart';
+import 'package:moneyflow/pages/settings/export_data.dart';
+import 'package:moneyflow/pages/settings/language_screen.dart';
+import 'package:moneyflow/pages/settings/notification_screen.dart';
 import 'package:moneyflow/provider/theme_provider.dart';
-import 'package:path/path.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../database/dbHelper.dart';
 
@@ -15,6 +22,21 @@ class Setting extends StatefulWidget {
 }
 
 class _SettingState extends State<Setting> {
+  File? profileImage;
+
+  Future<void> pickImage() async {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.gallery);
+    final prefs = await SharedPreferences.getInstance();
+
+    if (image != null) {
+      await prefs.setString('profileImage', image.path);
+      setState(() {
+        profileImage = File(image.path);
+      });
+    }
+  }
+
   String? username;
   void user() {
     final name = LocalStorage.prefs.getString('userName');
@@ -27,8 +49,19 @@ class _SettingState extends State<Setting> {
   @override
   void initState() {
     user();
-    // TODO: implement initState
+    loadImage();
     super.initState();
+  }
+
+  Future<void> loadImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final path = prefs.getString('profileImage');
+
+    if (path != null && File(path).existsSync()) {
+      setState(() {
+        profileImage = File(path);
+      });
+    }
   }
 
   void deletedb() async {
@@ -63,7 +96,15 @@ class _SettingState extends State<Setting> {
                 mainAxisAlignment: .start,
 
                 children: [
-                  CircleAvatar(radius: 45, backgroundColor: Colors.red),
+                  CircleAvatar(
+                    radius: 50,
+                    backgroundImage: profileImage != null
+                        ? FileImage(profileImage!)
+                        : null,
+                    child: profileImage == null
+                        ? const Icon(Icons.person, size: 50)
+                        : null,
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 5,
@@ -71,7 +112,7 @@ class _SettingState extends State<Setting> {
                     ),
                     child: Column(
                       crossAxisAlignment: .start,
-                      mainAxisAlignment: .start,
+                      mainAxisAlignment: .center,
                       children: [
                         Text(
                           username!,
@@ -81,23 +122,14 @@ class _SettingState extends State<Setting> {
                             fontSize: 20,
                           ),
                         ),
-                        Text(
-                          "Personal Finance",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
                       ],
                     ),
                   ),
                   Spacer(),
+
                   IconButton(
-                    onPressed: () {},
-                    icon: Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: Colors.white,
-                    ),
+                    onPressed: pickImage,
+                    icon: const Icon(Icons.camera_alt, color: Colors.white),
                   ),
                 ],
               ),
@@ -124,15 +156,31 @@ class _SettingState extends State<Setting> {
                 },
               ),
             ),
-            ListTile(
-              leading: Icon(Icons.language_rounded),
-              title: Text("Language"),
-              trailing: Icon(Icons.arrow_forward_ios),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => LanguageScreen()),
+                );
+              },
+              child: ListTile(
+                leading: Icon(Icons.language_rounded),
+                title: Text("Language"),
+                trailing: Icon(Icons.arrow_forward_ios),
+              ),
             ),
-            ListTile(
-              leading: Icon(Icons.currency_exchange_rounded),
-              title: Text("Currency"),
-              trailing: Icon(Icons.arrow_forward_ios),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => CurrencyScreen()),
+                );
+              },
+              child: ListTile(
+                leading: Icon(Icons.currency_exchange_rounded),
+                title: Text("Currency"),
+                trailing: Icon(Icons.arrow_forward_ios),
+              ),
             ),
 
             Padding(
@@ -142,17 +190,57 @@ class _SettingState extends State<Setting> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            ListTile(
-              leading: Icon(Icons.share_rounded),
-              title: Text("Export Data"),
-              trailing: Icon(Icons.arrow_forward_ios),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ExportData()),
+                );
+              },
+              child: ListTile(
+                leading: Icon(Icons.share_rounded),
+                title: Text("Export Data"),
+                trailing: Icon(Icons.arrow_forward_ios),
+              ),
             ),
             ListTile(
               contentPadding: EdgeInsets.symmetric(horizontal: 15),
               leading: Icon(Icons.cleaning_services_outlined),
               title: Text("Clear Data"),
               trailing: IconButton(
-                onPressed: () {
+                onPressed: () async {
+                  final shouldDelete = await showDialog<bool>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('Delete All Data'),
+                      content: const Text(
+                        'This action cannot be undone. Once your data is deleted, it cannot be recovered.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(dialogContext, false);
+                          },
+                          child: const Text('Cancel'),
+                        ),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () {
+                            Navigator.pop(dialogContext, true);
+                          },
+                          child: const Text('Delete'),
+                        ),
+                      ],
+                    ),
+                  );
+
+                  if (shouldDelete != true) return;
+
+                  if (!context.mounted) return;
+
                   setState(() {
                     LocalStorage.prefs.clear();
                     Dbhelper.getInstance().allDeleteNote();
@@ -166,11 +254,24 @@ class _SettingState extends State<Setting> {
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Text("App", style: TextStyle(fontWeight: FontWeight.bold)),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.symmetric(horizontal: 15),
-              leading: Icon(Icons.notifications_active),
-              title: Text("Notifications"),
-              trailing: IconButton(onPressed: (){Navigator.pushNamed(context, '/notification');}, icon: Icon(Icons.arrow_forward_ios)),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => NotificationScreen()),
+                );
+              },
+              child: ListTile(
+                contentPadding: EdgeInsets.symmetric(horizontal: 15),
+                leading: Icon(Icons.notifications_active),
+                title: Text("Notifications"),
+                trailing: IconButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/notification');
+                  },
+                  icon: Icon(Icons.arrow_forward_ios),
+                ),
+              ),
             ),
             InkWell(
               onTap: () {
@@ -193,25 +294,3 @@ class _SettingState extends State<Setting> {
     );
   }
 }
-
-/*
-You already have a habit of “let me picture how this should work in my head first” — that’s actually a strength (you did it with your carousel tool, your investment blueprint). But for brand new syntax, your brain has nothing to picture yet. So it stalls. That’s not you being slow — that’s a mismatch between your learning style and how the topic was presented.
-The actual method for you (do this from now on)
-Step 1: Copy-paste it. Make it run. See it work on screen.
-Don’t try to understand yet. Just get the toggle button flipping dark/light on your phone.
-Step 2: Break ONE thing at a time.
-Delete notifyListeners() → run app → tap button → nothing happens. Now you FEEL what it does.
-Put it back → works again.
-Change context.read to context.watch in the onPressed → run app → see the red error. Now you know why read/watch matters — because you broke it and saw the crash, not because someone explained it.
-Step 3: Only after it’s broken and fixed once, ask “why did that happen.”
-Now the explanation actually sticks, because you have a real memory to attach it to.
-This is called break-first learning. Reading theory first, for you, is backwards. You need eyes-on-broken-app first.
-Answer to your exact question
-“should I just copy paste and make it work then try to understand”
-Yes. Always. For every new concept in Flutter.
-Order for you, every time:
-Copy-paste → run → see it work
-Break it on purpose → see it fail
-Fix it → now ask “why”
-Write ONE line in your copy about what you just learned
-*/

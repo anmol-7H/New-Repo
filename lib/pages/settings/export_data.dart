@@ -1,10 +1,13 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 class ExportData extends StatelessWidget {
   const ExportData({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      appBar: AppBar(title: Text("Export Data")),
+      body: Center(child: Text("Coming Soon.",style: TextStyle(fontSize: 25),)),
+    );
   }
 }

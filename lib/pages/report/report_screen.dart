@@ -115,7 +115,7 @@ class _ReportScreenState extends State<ReportScreen> {
                 ),
                 IconButton(
                   onPressed: () {
-                    // Prevent selecting a future month.
+
                     final currentMonth = DateTime.now();
 
                     if (selectedMonth.year < currentMonth.year ||
@@ -238,26 +238,11 @@ class _ReportScreenState extends State<ReportScreen> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
 
-
-                  // This widget must use the selected month's data
-                  // if it is expected to update with the selector.
                   ExpensePieChart(month: monthKey),
                 ],
               ),
             ),
 
-
-
-            // const Padding(
-            //   padding: EdgeInsets.all(16),
-            //   child: Align(
-            //     alignment: Alignment.centerLeft,
-            //     child: Text(
-            //       'Monthly Trend Bar Charts',
-            //       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            //     ),
-            //   ),
-            // ),
           ],
         ),
       ),

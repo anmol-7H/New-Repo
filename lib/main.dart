@@ -20,7 +20,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => TransactionProvider()),
         ChangeNotifierProvider(create: (_)=>BudgetProvider())
       ],
-      child: const App(),
+      child:App(),
     ),
   );
 }

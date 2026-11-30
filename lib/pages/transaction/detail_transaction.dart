@@ -1,7 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:moneyflow/database/dbHelper.dart';
-
+import 'package:moneyflow/pages/transaction/add_transaction.dart';
 class TransactionDetail extends StatefulWidget {
   const TransactionDetail({
     super.key,
@@ -10,6 +9,7 @@ class TransactionDetail extends StatefulWidget {
     this.note,
     this.category,
     this.date,
+    required this.type
   });
 
   final String amount;
@@ -17,7 +17,7 @@ class TransactionDetail extends StatefulWidget {
   final int newid;
   final String? category;
   final DateTime? date;
-
+final bool type;
   @override
   State<TransactionDetail> createState() => _TransactionDetailState();
 }
@@ -50,12 +50,12 @@ class _TransactionDetailState extends State<TransactionDetail> {
             height: 42,
             width: 42,
             decoration: BoxDecoration(
-              color: Colors.green,
+              color:widget.type ? Colors.green:Colors.red,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               icon,
-              color: theme.colorScheme.onPrimaryContainer,
+              color: Colors.white,
             ),
           ),
           const SizedBox(width: 14),
@@ -111,7 +111,7 @@ class _TransactionDetailState extends State<TransactionDetail> {
                   vertical: 30,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.green,
+                  color: widget.type ? Colors.green:Colors.red,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Column(
@@ -220,8 +220,24 @@ class _TransactionDetailState extends State<TransactionDetail> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () {
-                        // Connect your edit screen here.
+                      onPressed: () async {
+                        await Dbhelper.getInstance().deleteNote(
+                          id: widget.newid,
+                        );
+
+                        if (!context.mounted) return;
+
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AddTransaction(
+                              initialAmount: widget.amount,
+                              initialNote: widget.note,
+                              initialCategory: widget.category,
+                              initialDate: widget.date,
+                            ),
+                          ),
+                        );
                       },
                       icon: const Icon(Icons.edit_outlined),
                       label: const Text('Edit'),
@@ -255,8 +271,10 @@ class _TransactionDetailState extends State<TransactionDetail> {
                                   backgroundColor: Colors.red,
                                   foregroundColor: Colors.white,
                                 ),
-                                onPressed: () =>
-                                    Navigator.pop(dialogContext, true),
+                                onPressed: () { Navigator.pop(dialogContext, true);
+                                  Dbhelper.getInstance().deleteNote(id: widget.newid);
+                                  },
+
                                 child: const Text('Delete'),
                               ),
                             ],
@@ -269,9 +287,8 @@ class _TransactionDetailState extends State<TransactionDetail> {
                           id: widget.newid,
                         );
 
-                        if (context.mounted) {
-                          Navigator.pop(context, true);
-                        }
+                        if (!context.mounted) return;
+                        Navigator.pop(context, true);
                       },
                       icon: const Icon(Icons.delete_outline),
                       label: const Text('Delete'),

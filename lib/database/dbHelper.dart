@@ -78,7 +78,7 @@ class Dbhelper {
   }
 
   // Add note
-  Future<void> addNote({
+  Future<int> addNote({
     String? note,
     String? category,
     required String amount,
@@ -86,7 +86,7 @@ class Dbhelper {
     required dateinput,
   }) async {
     final db = await initdb();
-    await db.insert(tablename, {
+   return await db.insert(tablename, {
       notes: note,
       Dbhelper.category: category,
       Dbhelper.amount: double.tryParse(amount) ?? 0.0,
@@ -161,22 +161,32 @@ class Dbhelper {
 
     final result = await db.rawQuery(
       '''
-    SELECT
-      LOWER(TRIM(category)) AS category,
-      COALESCE(SUM(amount), 0) AS total
-    FROM tracker
-    WHERE LOWER(TRIM(type)) IN ('expense', 'expenses')
-      AND date >= ?
-      AND date < ?
-      AND LOWER(TRIM(category)) IN (
-        'food',
-        'travel',
-        'shopping',
-        'bills',
-        'other'
-      )
-    GROUP BY LOWER(TRIM(category))
-    ''',
+  SELECT
+    CASE
+      WHEN LOWER(TRIM(category)) IN ('other', 'others')
+      THEN 'other'
+      ELSE LOWER(TRIM(category))
+    END AS category,
+    COALESCE(SUM(amount), 0) AS total
+  FROM tracker
+  WHERE LOWER(TRIM(type)) IN ('expense', 'expenses')
+    AND date >= ?
+    AND date < ?
+    AND LOWER(TRIM(category)) IN (
+      'food',
+      'travel',
+      'shopping',
+      'bills',
+      'other',
+      'others'
+    )
+  GROUP BY
+    CASE
+      WHEN LOWER(TRIM(category)) IN ('other', 'others')
+      THEN 'other'
+      ELSE LOWER(TRIM(category))
+    END
+  ''',
       [startDate, endDate],
     );
 

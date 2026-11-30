@@ -2,9 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:moneyflow/database/dbHelper.dart';
 import 'package:moneyflow/pages/transaction/detail_transaction.dart';
-
+import 'package:flutter/services.dart';
 class AddTransaction extends StatefulWidget {
-  const AddTransaction({super.key});
+  const AddTransaction({
+    super.key,
+    this.initialAmount,
+    this.initialNote,
+    this.initialCategory,
+    this.initialDate,
+  });
+
+  final String? initialAmount;
+  final String? initialNote;
+  final String? initialCategory;
+  final DateTime? initialDate;
   @override
   State<AddTransaction> createState() => _AddTransactionState();
 }
@@ -14,6 +25,19 @@ class _AddTransactionState extends State<AddTransaction> {
   final notesCont = TextEditingController();
   final categoryController = TextEditingController();
   var selectedCategory;
+  final _formKey = GlobalKey<FormState>();
+  @override
+  void initState() {
+    super.initState();
+
+    balancein.text = widget.initialAmount ?? '';
+    notesCont.text = widget.initialNote ?? '';
+
+    selectedCategory = widget.initialCategory;
+    categoryController.text = widget.initialCategory ?? '';
+
+    selectedDate = widget.initialDate;
+  }
   @override
   void dispose() {
     // TODO: implement dispose
@@ -21,7 +45,6 @@ class _AddTransactionState extends State<AddTransaction> {
     balancein.dispose();
     notesCont.dispose();
     categoryController.dispose();
-
   }
 
   final List<Map<String, dynamic>> categories = [
@@ -62,27 +85,10 @@ class _AddTransactionState extends State<AddTransaction> {
       'icon': Icons.category,
     },
   ];
-  //
-  // Future<void> dialog() async {
-  //   await showDialog(
-  //     barrierDismissible: true,
-  //
-  //     context: context,
-  //     builder: (context) {
-  //       return PopScope(canPop: false, child: Amountbox());
-  //     },
-  //   );
-  // }
-  //
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   WidgetsBinding.instance.addPostFrameCallback((_) => dialog());
-  // }
+
   DateTime? selectedDate;
   Future<void> _selectDate() async {
     final DateTime? pickedDate = await showDatePicker(
-
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime(2020),
@@ -93,9 +99,9 @@ class _AddTransactionState extends State<AddTransaction> {
       selectedDate = pickedDate;
     });
   }
+
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -107,28 +113,109 @@ class _AddTransactionState extends State<AddTransaction> {
             SizedBox(height: 20),
             SizedBox(
               width: 250,
-              child: TextField(
-                controller: balancein,
-                keyboardType: .number,
-                autocorrect: true,
-                showCursor: true,
+              child: Form(
+                key: _formKey,
+                child: SizedBox(
+                  width: 250,
+                  child: TextFormField(
+                    controller: balancein,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'[0-9.]'),
+                      ),
+                    ],
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 25),
+                    decoration: InputDecoration(
+                      hintText: "₹ 0",
+                      errorMaxLines: 2,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return "Please enter amount";
+                      }
 
-                cursorColor: Colors.green,
-                textAlign: .center,
-                obscureText: false,
-                style: TextStyle(fontSize: 25),
-                decoration: InputDecoration(
-                  hintText: "\₹ 0",
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(25),
+                      if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(value)) {
+                        return "Please enter a valid numeric amount";
+                      }
 
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(25),
-                    borderSide: BorderSide(color: Colors.green,width: 3),
+                      if (double.parse(value) <= 0) {
+                        return "Amount must be greater than zero";
+                      }
+
+                      return null;
+                    },
                   ),
                 ),
               ),
+            ),
+            SizedBox(height: 10),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              itemCount: categories.length,
+              padding: EdgeInsets.symmetric(horizontal: 5),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                childAspectRatio: 1.3,
+                crossAxisCount: 3,
+              ),
+              itemBuilder: (context, index) {
+                final category = categories[index];
+
+                final isSelected = selectedCategory == category['name'];
+
+                return InkWell(
+                  onTap: () {
+                    setState(() {
+                      selectedCategory = category['name'];
+                      categoryController.text = category['name'];
+                    });
+                  },
+                  child: Container(
+                    padding: EdgeInsets.all(5),
+                    margin: EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? category['iconColor']
+                          : category['backgroundColor'],
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isSelected ? category['iconColor'] : Colors.grey,
+                        width: isSelected ? 2 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          category['icon'] as IconData,
+                          size: 35,
+                          color: isSelected
+                              ? Colors.white
+                              : category['iconColor'],
+                        ),
+                        SizedBox(height: 5),
+                        Center(
+                          child: Text(
+                            category['name'] as String,
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : Colors.black87,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
 
             TextField(
@@ -153,6 +240,7 @@ class _AddTransactionState extends State<AddTransaction> {
               controller: categoryController,
               keyboardType: .name,
               decoration: InputDecoration(
+                enabled: false,
 
                 hintText: "Category",
                 border: OutlineInputBorder(borderSide: .none, gapPadding: 0),
@@ -189,57 +277,6 @@ class _AddTransactionState extends State<AddTransaction> {
               endIndent: 10,
               color: Theme.of(context).colorScheme.primary,
             ),
-            SizedBox(height: 10,),
-            GridView.builder(
-
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: 6,
-              padding: EdgeInsets.symmetric(horizontal: 5),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                childAspectRatio: 1.3,
-                crossAxisCount: 3,
-              ),
-              itemBuilder: ((context, index) {
-                final category = categories[index];
-                return InkWell(
-                  onTap: () {
-
-                    selectedCategory = category['name'];
-                  },
-                  child: Container(
-                    padding: EdgeInsets.all(5),
-                    margin: EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: category['backgroundColor'],
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.grey),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: .center,
-                      children: [
-                        Icon(
-                          category['icon'] as IconData,
-                          size: 35,
-                          color: category['iconColor'],
-                        ),
-                        SizedBox(height: 5),
-                        Center(
-                          child: Text(
-                            category['name'] as String,
-                            style: TextStyle(
-                              color: Colors.black87,
-                              fontSize: 15,
-                              fontWeight: .bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ),
             SizedBox(height: 20),
             Row(
               mainAxisAlignment: .spaceEvenly,
@@ -249,35 +286,44 @@ class _AddTransactionState extends State<AddTransaction> {
                     fixedSize: WidgetStatePropertyAll(Size.fromWidth(130)),
                     backgroundColor: WidgetStatePropertyAll(Colors.green),
                   ),
-                  onPressed: () {
-                    if (balancein.text == "" ||
-                        balancein.text.toString() == "0") {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("Please enter amount")),
-                      );
-                    } else {
-                      Dbhelper.getInstance().addNote(
-                        note: notesCont.text,
-                        category: categoryController.text,
-                        amount: balancein.text,
-                        type: "Income",
-                        dateinput: DateFormat('yyyy-MM-dd').format(
-                          selectedDate ?? DateTime.now(),
-                        ),
-                      );
-
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => TransactionDetail(
-                            newid: 23,
-                            note: notesCont.text,
-                            category: categoryController.text,
-                            amount: balancein.text,date: selectedDate,
-                          ),
-                        ),
-                      );
+                  onPressed: () async {
+                    if (!_formKey.currentState!.validate()) {
+                      return;
                     }
+                    if (balancein.text.isEmpty || balancein.text == "0") {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Please enter amount")),
+                      );
+                      return;
+                    }
+
+
+                    final transactionId = await Dbhelper.getInstance().addNote(
+                      note: notesCont.text,
+                      category: categoryController.text,
+                      amount: balancein.text,
+                      type: "Income",
+                      dateinput: DateFormat('yyyy-MM-dd').format(
+                        selectedDate ?? DateTime.now(),
+                      ),
+                    );
+
+                    if (!context.mounted) return;
+
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TransactionDetail(
+                          newid: transactionId,
+                          note: notesCont.text,
+                          category: categoryController.text,
+                          amount: balancein.text,
+                          date: selectedDate ?? DateTime.now(),
+                          type: true,
+                        ),
+                      ),
+                          (route) => route.isFirst,
+                    );
                   },
                   child: Text(
                     "Income",
@@ -290,35 +336,43 @@ class _AddTransactionState extends State<AddTransaction> {
                     fixedSize: WidgetStatePropertyAll(Size.fromWidth(130)),
                     backgroundColor: WidgetStatePropertyAll(Colors.red),
                   ),
-                  onPressed: () {
-                    if (balancein.text == "" ||
-                        balancein.text.toString() == "0") {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("Please enter amount")),
-                      );
-                    } else {
-                      Dbhelper.getInstance().addNote(
-                        note: notesCont.text,
-                        category: categoryController.text,
-                        amount: balancein.text,
-                        dateinput: DateFormat('yyyy-MM-dd').format(
-                          selectedDate ?? DateTime.now(),
-                        ),
-                        type: "Expense",
-                      );
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => TransactionDetail(
-                            newid: 35,
-                            note: notesCont.text,
-                            category: categoryController.text,
-                            amount: balancein.text,
-                            date: selectedDate,
-                          ),
-                        ),
-                      );
+                  onPressed: () async {
+                    if (!_formKey.currentState!.validate()) {
+                      return;
                     }
+                    if (balancein.text.isEmpty || balancein.text == "0") {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Please enter amount")),
+                      );
+                      return;
+                    }
+
+                    final transactionId = await Dbhelper.getInstance().addNote(
+                      note: notesCont.text,
+                      category: categoryController.text,
+                      amount: balancein.text,
+                      type: "Expense",
+                      dateinput: DateFormat('yyyy-MM-dd').format(
+                        selectedDate ?? DateTime.now(),
+                      ),
+                    );
+
+                    if (!context.mounted) return;
+
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TransactionDetail(
+                          newid: transactionId,
+                          note: notesCont.text,
+                          category: categoryController.text,
+                          amount: balancein.text,
+                          date: selectedDate ?? DateTime.now(),
+                          type: false,
+                        ),
+                      ),
+                          (route) => route.isFirst,
+                    );
                   },
                   child: Text(
                     "Expense",

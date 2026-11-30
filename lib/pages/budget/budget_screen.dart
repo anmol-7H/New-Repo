@@ -3,6 +3,8 @@ import 'package:moneyflow/database/dbHelper.dart';
 import 'package:moneyflow/provider/budgetprovider.dart';
 import 'package:provider/provider.dart';
 
+import 'addbudget.dart';
+
 class BudgetScreen extends StatefulWidget {
   const BudgetScreen({super.key});
 
@@ -12,8 +14,19 @@ class BudgetScreen extends StatefulWidget {
 
 class _BudgetScreenState extends State<BudgetScreen> {
   late Future<double> monthBudget;
-
+  Map<String, double> categorySpending = {};
   DateTime selectedMonth = DateTime.now();
+  Future<void> loadCategorySpending() async {
+    final result = await Dbhelper.getInstance().getExpenseCategoryTotalsByMonth(
+      monthKey,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      categorySpending = result;
+    });
+  }
 
   String get monthKey =>
       '${selectedMonth.year}-${selectedMonth.month.toString().padLeft(2, '0')}';
@@ -21,8 +34,12 @@ class _BudgetScreenState extends State<BudgetScreen> {
   @override
   void initState() {
     super.initState();
+
     monthBudget = loadMonthlyBudget();
+
     context.read<BudgetProvider>().loadBudget();
+
+    loadCategorySpending();
   }
 
   Future<double> loadMonthlyBudget() {
@@ -30,20 +47,28 @@ class _BudgetScreenState extends State<BudgetScreen> {
   }
 
   Future<void> refreshData() async {
-    final future = loadMonthlyBudget();
-
     setState(() {
-      monthBudget = future;
+      monthBudget = loadMonthlyBudget();
     });
 
     await context.read<BudgetProvider>().loadBudget();
+    await loadCategorySpending();
   }
 
   String monthName(int month) {
     const months = [
-      'January', 'February', 'March', 'April',
-      'May', 'June', 'July', 'August',
-      'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
 
     return months[month - 1];
@@ -55,14 +80,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
   }
 
   bool isSelectedMonth(dynamic value) {
-    if (value == null) return false;
-
-    final month = value.toString().trim();
-
-    // Supports YYYY-MM and month names such as October.
-    return month == monthKey ||
-        month.toLowerCase() ==
-            monthName(selectedMonth.month).toLowerCase();
+    return value?.toString().trim() == monthKey;
   }
 
   @override
@@ -74,9 +92,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
       return isSelectedMonth(budget['month']);
     }).toList();
 
-    final spent = selectedBudgets.fold<double>(
+    final spent = categorySpending.values.fold<double>(
       0,
-          (sum, budget) => sum + toDouble(budget['spent']),
+      (sum, amount) => sum + amount,
     );
 
     return Scaffold(
@@ -94,74 +112,118 @@ class _BudgetScreenState extends State<BudgetScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
           children: [
             // Monthly summary
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  onPressed: () async {
+                    setState(() {
+                      selectedMonth = DateTime(
+                        selectedMonth.year,
+                        selectedMonth.month - 1,
+                      );
+                      monthBudget = loadMonthlyBudget();
+                    });
+
+                    await refreshData();
+                  },
+                  icon: const Icon(Icons.chevron_left),
+                ),
+
+                Text(
+                  '${monthName(selectedMonth.month)} ${selectedMonth.year}',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+
+                IconButton(
+                  onPressed: () async {
+                    setState(() {
+                      selectedMonth = DateTime(
+                        selectedMonth.year,
+                        selectedMonth.month + 1,
+                      );
+
+                      monthBudget = loadMonthlyBudget();
+                    });
+
+                    await context.read<BudgetProvider>().loadBudget();
+                    await loadCategorySpending();
+                  },
+                  icon: const Icon(Icons.chevron_right),
+                ),
+
+              ],
+            ),
+
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    theme.colorScheme.primary,
-                    theme.colorScheme.primary.withValues(alpha: 0.78),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: Colors.green,
+                // gradient: LinearGradient(
+                //   colors: [
+                //     Theme.of(context).colorScheme.primary,
+                //     theme.colorScheme.primary.withValues(alpha: 0.78),
+                //   ],
+                //   begin: Alignment.topLeft,
+                //   end: Alignment.bottomRight,
+                // ),
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.calendar_month_rounded,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '${monthName(selectedMonth.month)} ${selectedMonth.year}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Select month',
-                        onPressed: () async {
-                          final picked = await showDatePicker(
-                            context: context,
-                            initialDate: selectedMonth,
-                            firstDate: DateTime(2020),
-                            lastDate: DateTime(2100),
-                            helpText: 'Select a month',
-                          );
-
-                          if (picked != null && mounted) {
-                            setState(() {
-                              selectedMonth =
-                                  DateTime(picked.year, picked.month);
-                              monthBudget = loadMonthlyBudget();
-                            });
-                          }
-                        },
-                        icon: const Icon(
-                          Icons.edit_calendar_rounded,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 14),
+                  // Row(
+                  //   children: [
+                  //     const Icon(
+                  //       Icons.calendar_month_rounded,
+                  //       color: Colors.white,
+                  //     ),
+                  //     const SizedBox(width: 8),
+                  //     Expanded(
+                  //       child: Text(
+                  //         '${monthName(selectedMonth.month)} ${selectedMonth.year}',
+                  //         style: const TextStyle(
+                  //           color: Colors.white,
+                  //           fontSize: 17,
+                  //           fontWeight: FontWeight.w600,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     IconButton(
+                  //       tooltip: 'Select month',
+                  //       onPressed: () async {
+                  //         final picked = await showDatePicker(
+                  //           context: context,
+                  //           initialDate: selectedMonth,
+                  //           firstDate: DateTime(2020),
+                  //           lastDate: DateTime(2100),
+                  //           helpText: 'Select a month',
+                  //         );
+                  //
+                  //         if (picked != null && mounted) {
+                  //           setState(() {
+                  //             selectedMonth =
+                  //                 DateTime(picked.year, picked.month);
+                  //             monthBudget = loadMonthlyBudget();
+                  //           });
+                  //         }
+                  //       },
+                  //       icon: const Icon(
+                  //         Icons.edit_calendar_rounded,
+                  //         color: Colors.white,
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
 
                   const Text(
                     'Total Budget',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
                   ),
 
                   const SizedBox(height: 5),
@@ -176,8 +238,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                         );
                       }
 
-                      if (snapshot.connectionState ==
-                          ConnectionState.waiting) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
                         return const SizedBox(
                           height: 35,
                           child: Align(
@@ -216,11 +277,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           icon: Icons.trending_down_rounded,
                         ),
                       ),
-                      Container(
-                        height: 48,
-                        width: 1,
-                        color: Colors.white30,
-                      ),
+                      Container(height: 48, width: 1, color: Colors.white30),
                       Expanded(
                         child: FutureBuilder<double>(
                           future: monthBudget,
@@ -308,7 +365,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     budget['category']?.toString() ?? 'Uncategorized';
 
                 final limit = toDouble(budget['spendingLimit']);
-                final categorySpent = toDouble(budget['spent']);
+                final categoryKey = category.trim().toLowerCase() == 'others'
+                    ? 'other'
+                    : category.trim().toLowerCase();
+
+                final categorySpent = categorySpending[categoryKey] ?? 0.0;
 
                 final progress = limit > 0
                     ? (categorySpent / limit).clamp(0.0, 1.0)
@@ -321,16 +382,19 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 final progressColor = isOverBudget
                     ? Colors.red
                     : theme.colorScheme.primary;
+                final budgetName = budget['budgetName']?.toString() ?? '';
 
+                final displayName =
+                    budgetName.isNotEmpty && budgetName != 'BUDGET'
+                    ? budgetName
+                    : category;
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   elevation: 0,
                   color: theme.colorScheme.surfaceContainerLow,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(
-                      color: theme.colorScheme.outlineVariant,
-                    ),
+                    side: BorderSide(color: theme.colorScheme.outlineVariant),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -356,22 +420,18 @@ class _BudgetScreenState extends State<BudgetScreen> {
 
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    category,
+                                    displayName,
                                     style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     'Monthly limit',
                                     style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme
-                                          .colorScheme.onSurfaceVariant,
+                                      color: theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -414,7 +474,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                             value: progress,
                             minHeight: 8,
                             backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
+                                theme.colorScheme.surfaceContainerHighest,
                             color: progressColor,
                           ),
                         ),
@@ -444,14 +504,26 @@ class _BudgetScreenState extends State<BudgetScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: Colors.green,
         onPressed: () async {
-          await Navigator.pushNamed(context, '/addbudget');
+          final result = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => Addbudget(
+                selectedMonth: selectedMonth,
+              ),
+            ),
+          );
 
           if (!mounted) return;
 
-          await refreshData();
+          if (result == true) {
+            await refreshData();
+          }
         },
-        icon: const Icon(Icons.add_rounded,color: Colors.white),
-        label: const Text('Add Budget',style: TextStyle(color: Colors.white,fontWeight: .bold),),
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        label: const Text(
+          'Add Budget',
+          style: TextStyle(color: Colors.white, fontWeight: .bold),
+        ),
       ),
     );
   }
@@ -473,10 +545,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
               Flexible(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:moneyflow/pages/transaction/add_transaction.dart';
 import 'package:provider/provider.dart';
 
 import '../../provider/transactionProvider.dart';
@@ -10,18 +11,23 @@ class Floatingaddbutton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton(elevation: 0,foregroundColor: Colors.white,backgroundColor: Colors.green,onPressed: () {
+    return FloatingActionButton(
+      elevation: 0,
+      foregroundColor: Colors.white,
+      backgroundColor: Colors.green,
+      onPressed: () async {
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => AddTransaction()),
+        );
 
-      Navigator.pushNamed(
-        context,
-        AppRoute.addtransaction,
-      ).then((_) {
         if (!context.mounted) return;
 
-        context.read<TransactionProvider>().loadTransactions();
-      });
-    },child: Icon(Icons.add),
-
+        if (result == true) {
+          context.read<TransactionProvider>().loadTransactions();
+        }
+      },
+      child: Icon(Icons.add),
     );
   }
 }

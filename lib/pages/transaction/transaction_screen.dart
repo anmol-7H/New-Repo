@@ -101,13 +101,13 @@ class _TransactionScreenState extends State<TransactionScreen> {
             'Transactions',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          actions: [
-            IconButton(onPressed: () {}, icon: const Icon(Icons.search)),
-            IconButton(
-              onPressed: () {},
-              icon: const Icon(Icons.filter_alt_outlined),
-            ),
-          ],
+          // actions: [
+          //   IconButton(onPressed: () {}, icon: const Icon(Icons.search)),
+          //   IconButton(
+          //     onPressed: () {},
+          //     icon: const Icon(Icons.filter_alt_outlined),
+          //   ),
+          // ],
           bottom: const TabBar(
             indicatorColor: Colors.green,
             labelColor: Colors.green,

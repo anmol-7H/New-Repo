@@ -3,9 +3,9 @@ import 'package:moneyflow/route/route.dart';
 import 'package:moneyflow/provider/theme_provider.dart';
 import 'package:moneyflow/theme/theme.dart';
 import 'package:provider/provider.dart';
-
+import 'package:moneyflow/route/routeObserver.dart';
 class App extends StatelessWidget {
-  const App({super.key});
+App({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +18,7 @@ class App extends StatelessWidget {
       initialRoute: AppRoute.splash,
       theme: lightmode,
       darkTheme: darkmode,
+      navigatorObservers: [routeObserver],
       themeMode: themeProvider.isDarkMode
           ? ThemeMode.dark
           : ThemeMode.light,

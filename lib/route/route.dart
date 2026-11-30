@@ -50,6 +50,6 @@ class AppRoute {
     notification: (context) => NotificationScreen(),
     language: (context) => LanguageScreen(),
     currency: (context) => CurrencyScreen(),
-    addbudget:(context) =>Addbudget()
+
   };
 }

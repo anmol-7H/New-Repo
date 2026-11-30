@@ -7,7 +7,13 @@ import 'package:moneyflow/pages/transaction/detail_transaction.dart';
 //content at last
 
 class Addbudget extends StatefulWidget {
-  const Addbudget({super.key});
+  final DateTime selectedMonth;
+
+  const Addbudget({
+    super.key,
+    required this.selectedMonth,
+  });
+
   @override
   State<Addbudget> createState() => _AddBudget();
 }
@@ -73,7 +79,15 @@ class _AddBudget extends State<Addbudget> {
     },
   ];
 
-  String dropdownValue = month.first;
+  late String dropdownValue;
+
+  @override
+  void initState() {
+    super.initState();
+
+    dropdownValue =
+    '${widget.selectedMonth.year}-${widget.selectedMonth.month.toString().padLeft(2, '0')}';
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -156,16 +170,28 @@ class _AddBudget extends State<Addbudget> {
                 itemBuilder: ((context, index) {
                   final category = categories[index];
                   return InkWell(
+
                     onTap: () {
-                      selectedCategory = category['name'];
+                      setState(() {
+                        selectedCategory = category['name'];
+                      });
                     },
+
                     child: Container(
                       padding: EdgeInsets.all(5),
                       margin: EdgeInsets.all(5),
                       decoration: BoxDecoration(
                         color: category['backgroundColor'],
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.grey),
+
+                        border: Border.all(
+                         style: BorderStyle.solid ,
+                          color: selectedCategory == category['name']
+                              ? Colors.green
+                              : Colors.grey,
+                          width: selectedCategory == category['name'] ? 3 : 1,
+                        ),
+
                       ),
                       child: Column(
                         mainAxisAlignment: .center,
@@ -271,12 +297,17 @@ class _AddBudget extends State<Addbudget> {
                       color: Colors.teal,
                       fontWeight: .bold,
                     ),
-                    items: month.map((String month) {
+
+                    items: List.generate(12, (index) {
+                      final value =
+                          '${widget.selectedMonth.year}-${(index + 1).toString().padLeft(2, '0')}';
+
                       return DropdownMenuItem<String>(
-                        value: month,
-                        child: Text(month),
+                        value: value,
+                        child: Text(month[index]),
                       );
                     }).toList(),
+
                     onChanged: (String? newMonth) {
                       setState(() {
                         dropdownValue = newMonth!;
@@ -406,6 +437,7 @@ class _AddBudget extends State<Addbudget> {
                         ),
                       ),
                     );
+                    Navigator.pop(context, true);
                   },
                   child: Text(
                     "Save Budget",
