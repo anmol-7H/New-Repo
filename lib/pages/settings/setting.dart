@@ -3,12 +3,7 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:moneyflow/pages/local_storage.dart';
-import 'package:moneyflow/pages/settings/currency_screen.dart';
-import 'package:moneyflow/pages/settings/export_data.dart';
-import 'package:moneyflow/pages/settings/language_screen.dart';
-import 'package:moneyflow/pages/settings/notification_screen.dart';
-import 'package:moneyflow/provider/theme_provider.dart';
+import 'package:pocket_tracker/import.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -275,7 +270,7 @@ class _SettingState extends State<Setting> {
             ),
             InkWell(
               onTap: () {
-                Navigator.pushNamed(context, '/about');
+                // Navigator.pushNamed(context, '/about');
               },
               child: ListTile(
                 leading: Icon(Icons.info),
@@ -283,7 +278,7 @@ class _SettingState extends State<Setting> {
                   children: [
                     Text("About"),
                     SizedBox(width: 5),
-                    Text("Moneyflow", style: TextStyle(fontWeight: .bold)),
+                    Text("Pocket Tracker", style: TextStyle(fontWeight: .bold)),
                   ],
                 ),
               ),

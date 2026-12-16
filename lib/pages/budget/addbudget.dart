@@ -1,9 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:moneyflow/database/dbHelper.dart';
-import 'package:moneyflow/pages/transaction/detail_transaction.dart';
 
+import 'package:pocket_tracker/import.dart';
 //content at last
 
 class Addbudget extends StatefulWidget {

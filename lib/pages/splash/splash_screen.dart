@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/pages/Home/home.dart';
-import 'package:moneyflow/pages/intro/intro_screen.dart';
-import 'package:moneyflow/pages/local_storage.dart';
+import 'package:pocket_tracker/import.dart';
 
 import '../../route/route.dart';
+import '../local_storage.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -19,7 +18,6 @@ class _SplashScreenState extends State<SplashScreen> {
     _nextScreen();
   }
 
-
   Future<void> _nextScreen() async {
     final introScreen = await LocalStorage.hasSeenIntro();
 
@@ -30,10 +28,9 @@ class _SplashScreenState extends State<SplashScreen> {
     Navigator.pushNamedAndRemoveUntil(
       context,
       introScreen ? AppRoute.home : AppRoute.intro,
-          (route) => false,
+      (route) => false,
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ),
           Text(
-            "MoneyFlow",
+            "Pocket Tracker",
             style: TextStyle(
               color: Colors.white,
               fontSize: 30,

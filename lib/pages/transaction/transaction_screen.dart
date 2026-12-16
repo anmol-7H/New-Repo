@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/provider/transactionProvider.dart';
-import 'package:moneyflow/route/route.dart';
+import 'package:pocket_tracker/import.dart';
 import 'package:provider/provider.dart';
 
 class TransactionScreen extends StatefulWidget {

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/database/dbHelper.dart';
-import 'package:moneyflow/pages/transaction/add_transaction.dart';
+import 'package:pocket_tracker/import.dart';
 class TransactionDetail extends StatefulWidget {
   const TransactionDetail({
     super.key,

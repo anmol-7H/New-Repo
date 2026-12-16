@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:moneyflow/pages/splash/splash_screen.dart';
-import 'package:moneyflow/pages/username/showDialog.dart';
+import 'package:pocket_tracker/import.dart';
 
 import '../Home/home.dart';
 import '../local_storage.dart';

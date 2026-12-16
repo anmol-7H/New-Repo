@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/pages/local_storage.dart';
-import 'package:moneyflow/theme/theme.dart';
+import 'package:pocket_tracker/import.dart';
 
 class ThemeProvider extends ChangeNotifier {
   bool isDarkMode;

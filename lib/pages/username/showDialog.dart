@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/pages/alertbox/alertbox.dart';
+import 'package:pocket_tracker/import.dart';
+
+import '../alertbox/alertbox.dart';
 
 class Showdialog extends StatefulWidget {
   const Showdialog({super.key});

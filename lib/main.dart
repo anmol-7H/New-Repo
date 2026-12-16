@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/app.dart';
-import 'package:moneyflow/pages/local_storage.dart';
-import 'package:moneyflow/provider/budgetprovider.dart';
-import 'package:moneyflow/provider/theme_provider.dart';
-import 'package:moneyflow/provider/transactionProvider.dart';
+import 'package:pocket_tracker/pages/local_storage.dart';
+import 'package:pocket_tracker/import.dart';
 import 'package:provider/provider.dart';
+
+import 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

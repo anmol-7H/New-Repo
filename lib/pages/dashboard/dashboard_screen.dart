@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/pages/dashboard/floatingAddButton.dart';
-import 'package:moneyflow/pages/local_storage.dart';
-import 'package:moneyflow/provider/transactionProvider.dart';
-import 'package:provider/provider.dart';
-import 'package:moneyflow/route/routeObserver.dart';
+import 'package:pocket_tracker/import.dart';
 
 import '../../database/dbHelper.dart';
+import '../../provider/transactionProvider.dart';
+import 'floatingAddButton.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 

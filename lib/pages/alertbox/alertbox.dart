@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/pages/Home/home.dart';
-import 'package:moneyflow/pages/local_storage.dart';
+import 'package:pocket_tracker/import.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Alertbox extends StatefulWidget {

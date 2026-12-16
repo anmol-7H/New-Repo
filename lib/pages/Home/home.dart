@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/components/homeBottom.dart';
-import 'package:moneyflow/pages/budget/budget_screen.dart';
-import 'package:moneyflow/pages/dashboard/dashboard_screen.dart';
-import 'package:moneyflow/pages/report/report_screen.dart';
-import 'package:moneyflow/pages/settings/setting.dart';
-import 'package:moneyflow/pages/transaction/transaction_screen.dart';
+import 'package:pocket_tracker/import.dart';
 
+import '../../components/homeBottom.dart';
+import '../dashboard/dashboard_screen.dart';
 class Home extends StatefulWidget {
   const Home({super.key});
 

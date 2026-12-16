@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:moneyflow/route/route.dart';
-import 'package:moneyflow/provider/theme_provider.dart';
-import 'package:moneyflow/theme/theme.dart';
-import 'package:provider/provider.dart';
-import 'package:moneyflow/route/routeObserver.dart';
+import 'package:pocket_tracker/provider/theme_provider.dart';
+import 'package:pocket_tracker/import.dart';
 class App extends StatelessWidget {
 App({super.key});
 
